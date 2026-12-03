@@ -17,6 +17,7 @@
     a { color: #bfdbfe; }
     .updated { color: #a7b4c6; font-size: .9rem; }
     .back { display: inline-block; margin-bottom: 24px; text-decoration: none; }
+    .back[hidden] { display: none; }
     @media (max-width: 520px) { body { padding: 16px 12px; } main { padding: 22px 18px; } }
   </style>
 </head>
@@ -47,5 +48,10 @@
     <h2>Cambios y contacto</h2>
     <p>Si tienes preguntas sobre esta política, puedes escribir a <a href="mailto:inforadiofy@gmail.com">inforadiofy@gmail.com</a>. Esta política podrá actualizarse cuando cambien la aplicación o sus servicios; la fecha indicada arriba reflejará la revisión más reciente.</p>
   </main>
+  <script>
+    if (window.parent !== window) {
+      document.querySelector('.back').hidden = true;
+    }
+  </script>
 </body>
 </html>

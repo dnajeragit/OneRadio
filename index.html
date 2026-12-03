@@ -44,6 +44,10 @@
           <span class="nav-icon" aria-hidden="true"></span>
           <span>Programación</span>
         </button>
+        <button class="nav-btn" data-action="open-privacy" type="button">
+          <span class="nav-icon" aria-hidden="true"></span>
+          <span>Política de privacidad</span>
+        </button>
       </div>
 
       <div class="sidebar-footer">
@@ -55,7 +59,6 @@
           <p class="favorites-title">Recientes</p>
           <div id="historyList" class="history-list"></div>
         </div>
-        <a class="privacy-link" href="./privacy.html">Política de privacidad</a>
       </div>
     </aside>
 
@@ -120,6 +123,14 @@
     <h4 id="scheduleAgendaHeading" class="schedule-agenda-heading"></h4>
     <div id="scheduleList" class="schedule-list"></div>
   </aside>
+
+  <section id="privacyOverlay" class="privacy-overlay" role="dialog" aria-modal="true" aria-labelledby="privacyOverlayTitle" hidden>
+    <header class="privacy-overlay-header">
+      <h2 id="privacyOverlayTitle">Política de privacidad</h2>
+      <button id="closePrivacyOverlay" class="schedule-close" type="button" aria-label="Cerrar política de privacidad">×</button>
+    </header>
+    <iframe src="./privacy.html" title="Política de privacidad de Radiofy" loading="lazy"></iframe>
+  </section>
 
   <script type="module" src="src/app.js"></script>
 </body>

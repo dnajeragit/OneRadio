@@ -10,7 +10,7 @@ Object.assign(actions, catalog, player, schedules, favorites);
 function applyHomeCountry() {
   const queryInput = document.getElementById('query');
   const detectedCountry = actions.detectUserCountry();
-  document.querySelectorAll('.nav-btn').forEach(button => button.classList.remove('active'));
+  document.querySelectorAll('button.nav-btn').forEach(button => button.classList.remove('active'));
 
   if (detectedCountry) {
     state.navigationState.continent = null;
@@ -34,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const sidebar = document.querySelector('.sidebar');
   const main = document.querySelector('.main');
+  const searchControls = document.querySelector('.search-controls');
   const updateSearchControlsOffset = () => {
     if (window.matchMedia('(max-width: 980px)').matches) {
       main.style.setProperty('--mobile-sidebar-height', `${sidebar.offsetHeight}px`);
@@ -44,7 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
   updateSearchControlsOffset();
   window.addEventListener('resize', updateSearchControlsOffset);
   if ('ResizeObserver' in window) {
-    new ResizeObserver(updateSearchControlsOffset).observe(sidebar);
+    const layoutObserver = new ResizeObserver(updateSearchControlsOffset);
+    layoutObserver.observe(sidebar);
   }
 
   player.initializeNativePlayback();
@@ -57,26 +59,74 @@ document.addEventListener('DOMContentLoaded', () => {
   const queryInput = document.getElementById('query');
   const searchBtn = document.getElementById('searchBtn');
   const rightRail = document.querySelector('.right-rail');
-  const searchControls = document.querySelector('.search-controls');
   const results = document.getElementById('results');
   const recentPanel = document.getElementById('historyPanel');
-  let lastScrollPosition = 0;
+  const privacyOverlay = document.getElementById('privacyOverlay');
+  const openPrivacyButton = document.querySelector('[data-action="open-privacy"]');
+  const closePrivacyButton = document.getElementById('closePrivacyOverlay');
+  const openPrivacyPolicy = () => {
+    privacyOverlay.hidden = false;
+    closePrivacyButton.focus();
+  };
+  const closePrivacyPolicy = () => {
+    privacyOverlay.hidden = true;
+    openPrivacyButton.focus();
+  };
+  const isMobileViewport = () => window.matchMedia('(max-width: 980px)').matches;
+  const getScrollPosition = () => isMobileViewport() ? window.scrollY : results.scrollTop;
+  let lastScrollPosition = getScrollPosition();
+  let scrollIntent = 0;
+  let ignoreScrollUntil = 0;
+  let scrollStabilizationTimer = 0;
+  const setScrollVisibility = hidden => {
+    const isHidden = searchControls.classList.contains('scroll-hidden');
+    const isRecentHidden = recentPanel.classList.contains('scroll-hidden');
+    if (isHidden === hidden && isRecentHidden === hidden) return;
+
+    searchControls.classList.toggle('scroll-hidden', hidden);
+    recentPanel.classList.toggle('scroll-hidden', hidden);
+    ignoreScrollUntil = performance.now() + 280;
+    window.clearTimeout(scrollStabilizationTimer);
+    scrollStabilizationTimer = window.setTimeout(() => {
+      lastScrollPosition = getScrollPosition();
+      scrollIntent = 0;
+      ignoreScrollUntil = 0;
+    }, 280);
+  };
   const updateScrollVisibility = () => {
-    const isMobile = window.matchMedia('(max-width: 980px)').matches;
-    const currentScrollPosition = isMobile ? window.scrollY : results.scrollTop;
+    const currentScrollPosition = getScrollPosition();
     const scrollDelta = currentScrollPosition - lastScrollPosition;
-    if (currentScrollPosition < 40 || scrollDelta < -6) {
-      searchControls.classList.remove('scroll-hidden');
-      recentPanel.classList.remove('scroll-hidden');
-    } else if (scrollDelta > 6) {
-      searchControls.classList.add('scroll-hidden');
-      recentPanel.classList.add('scroll-hidden');
+    if (performance.now() < ignoreScrollUntil) {
+      lastScrollPosition = currentScrollPosition;
+      scrollIntent = 0;
+      return;
+    }
+
+    if (currentScrollPosition < 40) {
+      scrollIntent = 0;
+      setScrollVisibility(false);
+    } else if (scrollDelta !== 0) {
+      scrollIntent = Math.sign(scrollIntent) === Math.sign(scrollDelta)
+        ? scrollIntent + scrollDelta
+        : scrollDelta;
+
+      if (scrollIntent > 18) {
+        setScrollVisibility(true);
+        scrollIntent = 0;
+      } else if (scrollIntent < -12) {
+        setScrollVisibility(false);
+        scrollIntent = 0;
+      }
     }
     lastScrollPosition = currentScrollPosition;
   };
   window.addEventListener('scroll', updateScrollVisibility, { passive: true });
   results.addEventListener('scroll', updateScrollVisibility, { passive: true });
-  window.addEventListener('resize', updateScrollVisibility);
+  window.addEventListener('resize', () => {
+    lastScrollPosition = getScrollPosition();
+    scrollIntent = 0;
+    updateScrollVisibility();
+  });
 
   document.getElementById('player').addEventListener('playing', () => {
     rightRail.classList.add('has-played');
@@ -113,8 +163,15 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('scheduleForm').addEventListener('submit', actions.createSchedule);
   document.getElementById('closeScheduleDrawer').addEventListener('click', actions.closeScheduleDrawer);
   document.getElementById('scheduleBackdrop').addEventListener('click', actions.closeScheduleDrawer);
+  closePrivacyButton.addEventListener('click', closePrivacyPolicy);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') actions.closeScheduleDrawer();
+    if (event.key === 'Escape') {
+      if (!privacyOverlay.hidden) {
+        closePrivacyPolicy();
+      } else {
+        actions.closeScheduleDrawer();
+      }
+    }
   });
 
   searchBtn.addEventListener('click', actions.buscar);
@@ -122,14 +179,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (event.key === 'Enter') actions.buscar();
   });
 
-  document.querySelectorAll('.nav-btn').forEach(button => {
+  document.querySelectorAll('button.nav-btn').forEach(button => {
     button.addEventListener('click', () => {
+      if (button.dataset.action === 'open-privacy') {
+        openPrivacyPolicy();
+        return;
+      }
+
       if (button.dataset.action === 'open-schedules') {
         actions.openScheduleDrawer();
         return;
       }
 
-      document.querySelectorAll('.nav-btn').forEach(navButton => navButton.classList.remove('active'));
+      document.querySelectorAll('button.nav-btn').forEach(navButton => navButton.classList.remove('active'));
       button.classList.add('active');
 
       const favoritesView = document.getElementById('favoritesView');
