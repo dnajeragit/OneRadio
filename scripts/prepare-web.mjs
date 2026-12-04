@@ -15,4 +15,4 @@ for (const directory of ['src', 'styles', 'icons']) {
   await cp(path.join(projectRoot, directory), path.join(webOutput, directory), { recursive: true });
 }
 
-console.log(`Radiofy web assets prepared in ${webOutput}`);
+console.log(`OneRadio web assets prepared in ${webOutput}`);

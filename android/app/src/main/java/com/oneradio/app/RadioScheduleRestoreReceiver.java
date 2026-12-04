@@ -1,4 +1,4 @@
-package com.radiofy.app;
+package com.oneradio.app;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

@@ -1,4 +1,4 @@
-import { state, SCHEDULE_STORAGE_KEY, WEEKDAY_NAMES, WEEKDAY_NAMES_CAPITALIZED, truncateStationName } from './state.js';
+import { state, SCHEDULE_STORAGE_KEY, LEGACY_SCHEDULE_STORAGE_KEY, WEEKDAY_NAMES, WEEKDAY_NAMES_CAPITALIZED, truncateStationName } from './state.js';
 import { actions } from './actions.js';
 
 function showScheduleStatus(message) {
@@ -9,6 +9,11 @@ function showScheduleStatus(message) {
 function persistSchedules() {
   try {
     localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(state.radioSchedules));
+    try {
+      localStorage.removeItem(LEGACY_SCHEDULE_STORAGE_KEY);
+    } catch (error) {
+      console.error('No se pudieron limpiar los datos antiguos de programación.', error);
+    }
     return true;
   } catch (error) {
     console.error('No se pudo guardar la programación de radios.', error);
@@ -18,7 +23,8 @@ function persistSchedules() {
 }
 
 function loadSchedules() {
-  const storedSchedules = localStorage.getItem(SCHEDULE_STORAGE_KEY);
+  const currentSchedules = localStorage.getItem(SCHEDULE_STORAGE_KEY);
+  const storedSchedules = currentSchedules ?? localStorage.getItem(LEGACY_SCHEDULE_STORAGE_KEY);
   if (!storedSchedules) return;
 
   try {
@@ -34,6 +40,7 @@ function loadSchedules() {
       typeof schedule.station.name === 'string' &&
       typeof schedule.station.url_resolved === 'string'
     );
+    if (currentSchedules === null) persistSchedules();
   } catch (error) {
     console.error('No se pudo leer la programación guardada.', error);
     showScheduleStatus('No se pudo leer la programación guardada.');

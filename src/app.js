@@ -1,4 +1,4 @@
-import { state } from './state.js';
+import { state, FAVORITES_STORAGE_KEY, LEGACY_FAVORITES_STORAGE_KEY } from './state.js';
 import { actions } from './actions.js';
 import * as catalog from './catalog.js';
 import * as player from './player.js';
@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
   player.initializeNativePlayback();
   if ('serviceWorker' in navigator && !isNativeApp) {
     navigator.serviceWorker.register('./service-worker.js').catch(error => {
-      console.error('No se pudo registrar el service worker de Radiofy.', error);
+      console.error('No se pudo registrar el service worker de OneRadio.', error);
     });
   }
 
@@ -137,10 +137,21 @@ document.addEventListener('DOMContentLoaded', () => {
     requestPermissions: state.radioSchedules.length > 0,
     showResult: state.radioSchedules.length > 0
   });
-  const storedFavorites = localStorage.getItem('radiofy-favorites');
+  const currentFavorites = localStorage.getItem(FAVORITES_STORAGE_KEY);
+  const storedFavorites = currentFavorites ?? localStorage.getItem(LEGACY_FAVORITES_STORAGE_KEY);
   if (storedFavorites) {
     try {
-      state.favorites = JSON.parse(storedFavorites);
+      const parsedFavorites = JSON.parse(storedFavorites);
+      if (!Array.isArray(parsedFavorites)) throw new Error('El formato de favoritos no es válido.');
+      state.favorites = parsedFavorites;
+      if (currentFavorites === null) {
+        try {
+          localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(state.favorites));
+          localStorage.removeItem(LEGACY_FAVORITES_STORAGE_KEY);
+        } catch (error) {
+          console.error('No se pudieron migrar los favoritos guardados a OneRadio.', error);
+        }
+      }
     } catch (error) {
       state.favorites = [];
     }

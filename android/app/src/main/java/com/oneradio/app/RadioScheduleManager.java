@@ -1,4 +1,4 @@
-package com.radiofy.app;
+package com.oneradio.app;
 
 import android.app.AlarmManager;
 import android.app.PendingIntent;
@@ -15,19 +15,19 @@ import org.json.JSONObject;
 import java.util.Calendar;
 
 final class RadioScheduleManager {
-    static final String ACTION_ALARM = "com.radiofy.app.SCHEDULED_RADIO_ALARM";
-    static final String ACTION_OPEN_SCHEDULE = "com.radiofy.app.OPEN_SCHEDULED_RADIO";
-    static final String EXTRA_ID = "radiofyScheduleId";
-    static final String EXTRA_DAY = "radiofyScheduleDay";
-    static final String EXTRA_TIME = "radiofyScheduleTime";
-    static final String EXTRA_URL = "radiofyStationUrl";
-    static final String EXTRA_NAME = "radiofyStationName";
-    static final String EXTRA_COUNTRY = "radiofyStationCountry";
-    static final String EXTRA_LANGUAGE = "radiofyStationLanguage";
+    static final String ACTION_ALARM = "com.oneradio.app.SCHEDULED_RADIO_ALARM";
+    static final String ACTION_OPEN_SCHEDULE = "com.oneradio.app.OPEN_SCHEDULED_RADIO";
+    static final String EXTRA_ID = "oneradioScheduleId";
+    static final String EXTRA_DAY = "oneradioScheduleDay";
+    static final String EXTRA_TIME = "oneradioScheduleTime";
+    static final String EXTRA_URL = "oneradioStationUrl";
+    static final String EXTRA_NAME = "oneradioStationName";
+    static final String EXTRA_COUNTRY = "oneradioStationCountry";
+    static final String EXTRA_LANGUAGE = "oneradioStationLanguage";
 
-    private static final String PREFERENCES = "radiofy_schedules";
+    private static final String PREFERENCES = "oneradio_schedules";
     private static final String SCHEDULES_KEY = "schedules";
-    private static final String CHANNEL_ID = "radiofy_schedule_reminders";
+    private static final String CHANNEL_ID = "oneradio_schedule_reminders";
 
     private RadioScheduleManager() {}
 
@@ -73,7 +73,7 @@ final class RadioScheduleManager {
         try {
             sync(context, schedulesJson);
         } catch (JSONException | RuntimeException error) {
-            android.util.Log.e("RadiofySchedules", "Could not restore scheduled radio alarms.", error);
+            android.util.Log.e("OneRadioSchedules", "Could not restore scheduled radio alarms.", error);
         }
     }
 
@@ -98,7 +98,7 @@ final class RadioScheduleManager {
                 nextOccurrence(schedule.getString("time"), day, System.currentTimeMillis())
             );
         } catch (JSONException | RuntimeException error) {
-            android.util.Log.e("RadiofySchedules", "Could not schedule the next radio reminder.", error);
+            android.util.Log.e("OneRadioSchedules", "Could not schedule the next radio reminder.", error);
         }
     }
 
@@ -115,7 +115,7 @@ final class RadioScheduleManager {
         String country = alarmIntent.getStringExtra(EXTRA_COUNTRY);
         String language = alarmIntent.getStringExtra(EXTRA_LANGUAGE);
         if (id == null || stationName == null || alarmIntent.getStringExtra(EXTRA_URL) == null) {
-            android.util.Log.e("RadiofySchedules", "Skipped a radio reminder with incomplete station data.");
+            android.util.Log.e("OneRadioSchedules", "Skipped a radio reminder with incomplete station data.");
             return;
         }
 
@@ -159,7 +159,7 @@ final class RadioScheduleManager {
         try {
             NotificationManagerCompat.from(context).notify(notificationId(id, day), notification.build());
         } catch (SecurityException error) {
-            android.util.Log.e("RadiofySchedules", "Notification permission is missing for a radio reminder.", error);
+            android.util.Log.e("OneRadioSchedules", "Notification permission is missing for a radio reminder.", error);
         }
     }
 
@@ -174,7 +174,7 @@ final class RadioScheduleManager {
         }
         android.app.NotificationChannel channel = new android.app.NotificationChannel(
             CHANNEL_ID,
-            "Recordatorios de Radiofy",
+            "Recordatorios de OneRadio",
             android.app.NotificationManager.IMPORTANCE_HIGH
         );
         channel.setDescription("Avisos de las radios que programaste.");
@@ -254,7 +254,7 @@ final class RadioScheduleManager {
 
     private static Uri scheduleUri(String id, int day) {
         return new Uri.Builder()
-            .scheme("radiofy")
+            .scheme("oneradio")
             .authority("schedule")
             .appendPath(id)
             .appendPath(Integer.toString(day))

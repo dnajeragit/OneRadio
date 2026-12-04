@@ -1,6 +1,6 @@
 {
-  "appId": "com.radiofy.app",
-  "appName": "Radiofy",
+  "appId": "com.oneradio.app",
+  "appName": "OneRadio",
   "webDir": "www",
   "server": {
     "androidScheme": "https"

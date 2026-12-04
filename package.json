@@ -1,8 +1,8 @@
 {
-  "name": "radiofy",
+  "name": "oneradio",
   "version": "1.0.0",
   "private": true,
-  "description": "Radiofy web and Android app",
+  "description": "OneRadio web and Android app",
   "engines": {
     "node": ">=22.0.0"
   },

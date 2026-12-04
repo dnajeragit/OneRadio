@@ -15,8 +15,8 @@ function initializeNativePlayback() {
   const playerContainer = document.querySelector('.player');
   const toggleButton = document.getElementById('nativePlaybackToggle');
   if (!nativePlaybackPlugin) {
-    console.error('El reproductor nativo de Radiofy no está disponible.');
-    actions.showScheduleStatus('No se pudo iniciar el reproductor nativo de Radiofy.');
+    console.error('El reproductor nativo de OneRadio no está disponible.');
+    actions.showScheduleStatus('No se pudo iniciar el reproductor nativo de OneRadio.');
     return;
   }
 
@@ -75,7 +75,7 @@ function initializeNativePlayback() {
 async function syncNativeSchedules({ requestPermissions = false, showResult = false } = {}) {
   if (!isNativeApp()) return true;
   if (!nativePlaybackPlugin) {
-    console.error('El reproductor nativo de Radiofy no está disponible para sincronizar horarios.');
+    console.error('El reproductor nativo de OneRadio no está disponible para sincronizar horarios.');
     actions.showScheduleStatus('No se pudieron activar los recordatorios en Android.');
     return false;
   }
@@ -88,7 +88,7 @@ async function syncNativeSchedules({ requestPermissions = false, showResult = fa
 
     if (result.notificationPermissionRequired) {
       if (showResult || requestPermissions) {
-        actions.showScheduleStatus('Permite las notificaciones de Radiofy para recibir los recordatorios.');
+        actions.showScheduleStatus('Permite las notificaciones de OneRadio para recibir los recordatorios.');
       }
       return false;
     }
@@ -99,7 +99,7 @@ async function syncNativeSchedules({ requestPermissions = false, showResult = fa
       }
       if (requestPermissions) {
         await nativePlaybackPlugin.requestExactAlarmPermission();
-        actions.showScheduleStatus('Activa «Alarmas y recordatorios» para Radiofy y vuelve a la app.');
+        actions.showScheduleStatus('Activa «Alarmas y recordatorios» para OneRadio y vuelve a la app.');
       }
       return false;
     }
@@ -109,8 +109,8 @@ async function syncNativeSchedules({ requestPermissions = false, showResult = fa
     }
     return Boolean(result.synced);
   } catch (error) {
-    console.error('No se pudieron sincronizar los recordatorios de Radiofy.', error);
-    actions.showScheduleStatus('No se pudieron activar los recordatorios de Radiofy.');
+    console.error('No se pudieron sincronizar los recordatorios de OneRadio.', error);
+    actions.showScheduleStatus('No se pudieron activar los recordatorios de OneRadio.');
     return false;
   }
 }
@@ -263,7 +263,7 @@ function play(url, name, scheduledStation = null) {
 
   if (isNativeApp()) {
     if (!nativePlaybackPlugin) {
-      alert('El reproductor nativo de Radiofy no está disponible. Cierra y vuelve a abrir la app.');
+      alert('El reproductor nativo de OneRadio no está disponible. Cierra y vuelve a abrir la app.');
       return;
     }
 
@@ -283,7 +283,7 @@ function play(url, name, scheduledStation = null) {
   player.src = safeUrl;
   player.play().catch(error => {
     console.error('No se pudo iniciar la reproducción de la radio.', error);
-    actions.showScheduleStatus('El navegador bloqueó la reproducción automática. Interactúa con Radiofy y pulsa Play.');
+    actions.showScheduleStatus('El navegador bloqueó la reproducción automática. Interactúa con OneRadio y pulsa Play.');
   });
 }
 

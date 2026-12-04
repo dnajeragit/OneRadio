@@ -1,4 +1,4 @@
-package com.radiofy.app;
+package com.oneradio.app;
 
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;

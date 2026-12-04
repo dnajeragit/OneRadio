@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Radiofy</string>
-    <string name="title_activity_main">Radiofy</string>
-    <string name="package_name">com.radiofy.app</string>
-    <string name="custom_url_scheme">com.radiofy.app</string>
+    <string name="app_name">OneRadio</string>
+    <string name="title_activity_main">OneRadio</string>
+    <string name="package_name">com.oneradio.app</string>
+    <string name="custom_url_scheme">com.oneradio.app</string>
 </resources>

@@ -1,4 +1,4 @@
-package com.radiofy.app;
+package com.oneradio.app;
 
 import android.Manifest;
 import android.content.ComponentName;
@@ -182,7 +182,7 @@ public final class RadioPlaybackPlugin extends Plugin {
                 Thread.currentThread().interrupt();
                 call.reject("Se interrumpió la conexión con el reproductor.", error);
             } catch (ExecutionException error) {
-                call.reject("No se pudo conectar con el reproductor de Radiofy.", error);
+                call.reject("No se pudo conectar con el reproductor de OneRadio.", error);
             } catch (RuntimeException error) {
                 call.reject("No se pudo controlar la reproducción.", error);
             }
@@ -206,7 +206,7 @@ public final class RadioPlaybackPlugin extends Plugin {
                 Thread.currentThread().interrupt();
                 notifyPlaybackError("Se interrumpió la conexión con el reproductor.");
             } catch (ExecutionException error) {
-                notifyPlaybackError("No se pudo conectar con el reproductor de Radiofy.");
+                notifyPlaybackError("No se pudo conectar con el reproductor de OneRadio.");
             }
         }, ContextCompat.getMainExecutor(getContext()));
     }

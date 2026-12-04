@@ -1,4 +1,4 @@
-import { state, defaultRadioImage, truncateStationName } from './state.js';
+import { state, defaultRadioImage, truncateStationName, FAVORITES_STORAGE_KEY, LEGACY_FAVORITES_STORAGE_KEY } from './state.js';
 import { actions } from './actions.js';
 
 function getFavoriteKey(station) {
@@ -6,7 +6,12 @@ function getFavoriteKey(station) {
 }
 
 function saveFavorites() {
-  localStorage.setItem('radiofy-favorites', JSON.stringify(state.favorites.slice(0, 8)));
+  localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(state.favorites.slice(0, 8)));
+  try {
+    localStorage.removeItem(LEGACY_FAVORITES_STORAGE_KEY);
+  } catch (error) {
+    console.error('No se pudieron limpiar los datos antiguos de favoritos.', error);
+  }
 }
 
 function renderFavoritesList() {

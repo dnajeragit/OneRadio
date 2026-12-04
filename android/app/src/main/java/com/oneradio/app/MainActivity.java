@@ -1,4 +1,4 @@
-package com.radiofy.app;
+package com.oneradio.app;
 
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;

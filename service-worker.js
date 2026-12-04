@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radiofy-shell-v4';
+const CACHE_NAME = 'oneradio-shell-v1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -12,12 +12,12 @@ const APP_SHELL = [
   './src/player.js',
   './src/schedules.js',
   './src/state.js',
-  './icons/radiofy.svg',
-  './icons/radiofy-placeholder.svg',
-  './icons/radiofy-180.png',
-  './icons/radiofy-192.png',
-  './icons/radiofy-512.png',
-  './icons/radiofy-maskable-512.png'
+  './icons/oneradio.svg',
+  './icons/oneradio-placeholder.svg',
+  './icons/oneradio-180.png',
+  './icons/oneradio-192.png',
+  './icons/oneradio-512.png',
+  './icons/oneradio-maskable-512.png'
 ];
 
 self.addEventListener('install', event => {
@@ -33,7 +33,10 @@ self.addEventListener('activate', event => {
     caches.keys()
       .then(cacheNames => Promise.all(
         cacheNames
-          .filter(cacheName => cacheName.startsWith('radiofy-shell-') && cacheName !== CACHE_NAME)
+          .filter(cacheName =>
+            (cacheName.startsWith('oneradio-shell-') && cacheName !== CACHE_NAME) ||
+            cacheName.startsWith('radiofy-shell-')
+          )
           .map(cacheName => caches.delete(cacheName))
       ))
       .then(() => self.clients.claim())

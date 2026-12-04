@@ -14,7 +14,7 @@
     }
     .sidebar-logo {
       width:30px; height:30px; border-radius:9px; flex-shrink:0;
-      background:url("../icons/radiofy.svg") center / cover no-repeat;
+      background:url("../icons/oneradio.svg") center / cover no-repeat;
     }
     .sidebar-title {
       font-size:21px; font-weight:700; letter-spacing:-0.04em; color:#f8fafc; margin:0;
