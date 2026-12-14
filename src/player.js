@@ -2,17 +2,76 @@ import { state, defaultRadioImage, truncateStationName } from './state.js';
 import { actions } from './actions.js';
 
 let nativePlaybackPlugin = null;
+let miniPlaybackTitle = null;
 
 function isNativeApp() {
   return window.Capacitor?.isNativePlatform?.() ?? false;
 }
 
+function updateMiniPlayer(isPlaying, title = null) {
+  const playerContainer = document.querySelector('.player');
+  miniPlaybackTitle = miniPlaybackTitle || document.getElementById('miniPlayerTitle');
+  if (!playerContainer) return;
+
+  const stationName = title || state.currentStation?.name || 'Radio';
+  const hasStation = Boolean(state.currentStation);
+  playerContainer.classList.toggle('active', hasStation);
+  playerContainer.classList.toggle('native', isNativeApp());
+  document.body.classList.toggle('has-mini-player', hasStation);
+  if (miniPlaybackTitle) {
+    miniPlaybackTitle.textContent = stationName;
+  }
+
+  const favoriteButton = document.getElementById('miniFavoriteButton');
+  const scheduleButton = document.getElementById('miniScheduleButton');
+  if (favoriteButton && state.currentStation) {
+    const isFavorite = state.favorites.some(item =>
+      actions.getFavoriteKey(item) === actions.getFavoriteKey(state.currentStation)
+    );
+    favoriteButton.classList.toggle('is-favorite', isFavorite);
+    favoriteButton.setAttribute('aria-label', isFavorite
+      ? 'Quitar radio de favoritos'
+      : 'Agregar radio a favoritos');
+    favoriteButton.title = isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos';
+  }
+  if (scheduleButton) {
+    scheduleButton.disabled = !state.currentStation;
+  }
+}
+
 function initializeNativePlayback() {
-  if (!isNativeApp()) return;
+  const playerContainer = document.querySelector('.player');
+  miniPlaybackTitle = document.getElementById('miniPlayerTitle');
+  const favoriteButton = document.getElementById('miniFavoriteButton');
+  const scheduleButton = document.getElementById('miniScheduleButton');
+  favoriteButton?.addEventListener('click', () => {
+    if (!state.currentStation) return;
+    actions.toggleFavorite(state.currentStation);
+    renderSelectedStationCard();
+  });
+  scheduleButton?.addEventListener('click', () => {
+    if (!state.currentStation) return;
+    actions.openScheduleDrawer(state.currentStation);
+  });
+  updateMiniPlayer(false);
+
+  if (!isNativeApp()) {
+    const player = document.getElementById('player');
+    const updateWebPlayback = isPlaying => {
+      state.isPlaying = isPlaying;
+      updateMiniPlayer(isPlaying);
+    };
+    player.addEventListener('playing', () => updateWebPlayback(true));
+    player.addEventListener('pause', () => updateWebPlayback(false));
+    player.addEventListener('ended', () => {
+      updateWebPlayback(false);
+      playerContainer.classList.remove('active');
+    });
+    return;
+  }
 
   nativePlaybackPlugin = window.Capacitor?.Plugins?.RadioPlayback
     ?? window.Capacitor?.registerPlugin?.('RadioPlayback');
-  const playerContainer = document.querySelector('.player');
   const toggleButton = document.getElementById('nativePlaybackToggle');
   if (!nativePlaybackPlugin) {
     console.error('El reproductor nativo de OneRadio no está disponible.');
@@ -41,9 +100,14 @@ function initializeNativePlayback() {
     toggleButton.title = isPlaying ? 'Pausar emisora' : 'Reproducir emisora';
   };
 
-  nativePlaybackPlugin.addListener('playbackStateChanged', ({ isPlaying }) => {
+  const updatePlaybackUi = isPlaying => {
     state.isPlaying = isPlaying;
     updatePlaybackToggle(isPlaying);
+    updateMiniPlayer(isPlaying, state.currentStation?.name);
+  };
+
+  nativePlaybackPlugin.addListener('playbackStateChanged', ({ isPlaying }) => {
+    updatePlaybackUi(isPlaying);
 
     if (isPlaying) {
       const rightRail = document.querySelector('.right-rail');
@@ -52,10 +116,12 @@ function initializeNativePlayback() {
     }
   });
 
-  nativePlaybackPlugin.getPlaybackState().then(({ isPlaying }) => {
-    if (state.currentStation) return;
-    state.isPlaying = isPlaying;
-    updatePlaybackToggle(isPlaying);
+  nativePlaybackPlugin.getPlaybackState().then(({ isPlaying, title }) => {
+    if (!state.currentStation && title) {
+      state.currentStation = { name: title, url_resolved: '', country: '', language: '' };
+      renderSelectedStationCard();
+    }
+    updatePlaybackUi(isPlaying);
   }).catch(error => {
     console.error('No se pudo consultar el estado de reproducción.', error);
   });
@@ -119,6 +185,7 @@ function renderSelectedStationCard() {
   const container = document.getElementById('selectedStationCard');
   const panel = document.getElementById('selectedStationPanel');
   if (!container || !panel) return;
+  updateMiniPlayer(state.isPlaying);
 
   if (!state.currentStation) {
     panel.style.display = 'none';
@@ -260,6 +327,7 @@ function play(url, name, scheduledStation = null) {
   state.currentStation = station;
   addToHistory(station);
   renderSelectedStationCard();
+  updateMiniPlayer(false, station.name || name);
 
   if (isNativeApp()) {
     if (!nativePlaybackPlugin) {

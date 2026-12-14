@@ -98,10 +98,22 @@ public final class RadioPlaybackPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void stop(PluginCall call) {
+        runWithController(call, mediaController -> {
+            mediaController.stop();
+            mediaController.clearMediaItems();
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
     public void getPlaybackState(PluginCall call) {
         runWithController(call, mediaController -> {
             JSObject state = new JSObject();
             state.put("isPlaying", mediaController.isPlaying());
+            MediaMetadata metadata = mediaController.getMediaMetadata();
+            state.put("title", metadata.title == null ? "" : metadata.title.toString());
+            state.put("artist", metadata.artist == null ? "" : metadata.artist.toString());
             call.resolve(state);
         });
     }

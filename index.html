@@ -85,8 +85,22 @@
     </aside>
   </div>
 
-  <div class="player">
+  <div class="player" aria-label="Reproducción actual">
     <audio id="player" controls></audio>
+    <div class="mini-player-copy">
+      <span class="mini-player-label">Estás escuchando</span>
+      <strong id="miniPlayerTitle">Radio</strong>
+    </div>
+    <div class="mini-player-actions" aria-label="Acciones de la emisora">
+      <button id="miniFavoriteButton" class="mini-player-favorite" type="button" aria-label="Agregar radio a favoritos">
+        <svg class="mini-player-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.55 5.17 5.7.83-4.12 4.02.97 5.68L12 16.52l-5.1 2.68.97-5.68L3.75 9.5l5.7-.83L12 3.5Z"/></svg>
+        <span>Favorito</span>
+      </button>
+      <button id="miniScheduleButton" class="mini-player-schedule" type="button" aria-label="Programar emisora">
+        <svg class="mini-player-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.5h2v3H7v-3Zm8 0h2v3h-2v-3Zm3 4H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-10a2 2 0 0 0-2-2Zm0 12H6v-8h12v8Zm-10-6h3v3H8v-3Zm5 0h3v3h-3v-3Z"/></svg>
+        <span>Programar</span>
+      </button>
+    </div>
     <button id="nativePlaybackToggle" class="native-playback-toggle" type="button" aria-label="Reproducir emisora" title="Reproducir emisora" hidden>
       <svg class="playback-icon play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.85c0-.77.84-1.24 1.5-.84l8.4 5.17a.98.98 0 0 1 0 1.68l-8.4 5.17c-.66.4-1.5-.07-1.5-.84V5.85Z"/></svg>
       <svg class="playback-icon pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="4" height="14" rx="2"/><rect x="13" y="5" width="4" height="14" rx="2"/></svg>

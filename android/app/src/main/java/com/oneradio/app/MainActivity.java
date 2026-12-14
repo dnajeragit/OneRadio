@@ -9,4 +9,5 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RadioPlaybackPlugin.class);
         super.onCreate(savedInstanceState);
     }
+
 }

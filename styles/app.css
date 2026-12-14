@@ -276,6 +276,38 @@
       padding:10px 20px; display:flex; align-items:center; justify-content:center;
       border-top:1px solid rgba(255,255,255,0.08); backdrop-filter:blur(10px);
     }
+    .player:not(.active) { display:none; }
+    .mini-player-copy {
+      display:flex; flex-direction:column; min-width:0; flex:1; max-width:620px; margin-right:12px;
+    }
+    .mini-player-label {
+      color:#94a3b8; font-size:9px; line-height:1.2; text-transform:uppercase;
+      letter-spacing:0.12em; font-weight:700;
+    }
+    .mini-player-copy strong {
+      margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      font-size:13px; line-height:1.2;
+    }
+    body:not(.native-app) .mini-player-copy,
+    body:not(.native-app) .mini-player-actions { display:none; }
+    .mini-player-actions {
+      display:flex; align-items:center; gap:6px; margin-right:8px;
+    }
+    .mini-player-actions button {
+      display:inline-flex; align-items:center; justify-content:center; gap:5px;
+      min-height:34px; padding:7px 9px; border:1px solid rgba(148,163,184,0.16); border-radius:8px;
+      background:rgba(148,163,184,0.055); color:#cbd5e1; font-size:11px; font-weight:600; cursor:pointer;
+      transition:background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .mini-player-actions button:hover {
+      background:rgba(148,163,184,0.11); border-color:rgba(148,163,184,0.28); color:#f8fafc;
+    }
+    .mini-player-actions .mini-player-favorite.is-favorite {
+      background:rgba(96,165,250,0.12); border-color:rgba(96,165,250,0.28); color:#dbeafe;
+    }
+    .mini-player-action-icon {
+      width:15px; height:15px; fill:currentColor; flex-shrink:0;
+    }
     .player audio {
       width:min(100%, 760px); flex:1; filter: invert(0.06) saturate(1.2) brightness(1.05);
     }
@@ -382,7 +414,10 @@
 
     @media (max-width: 980px) {
       body {
-        overflow-x:hidden; overflow-y:auto; padding-bottom:calc(76px + env(safe-area-inset-bottom));
+        overflow-x:hidden; overflow-y:auto;
+      }
+      body.has-mini-player {
+        padding-bottom:calc(76px + env(safe-area-inset-bottom));
       }
 
       .app {
@@ -531,6 +566,28 @@
 
       .player {
         padding:7px 10px calc(7px + env(safe-area-inset-bottom));
+      }
+
+      .mini-player-copy {
+        max-width:none;
+        margin-right:8px;
+      }
+
+      .mini-player-actions {
+        gap:4px;
+        margin-right:4px;
+      }
+
+      .mini-player-actions button {
+        width:34px; min-width:34px; padding:7px;
+      }
+
+      .mini-player-actions button span {
+        display:none;
+      }
+
+      .native-playback-toggle {
+        width:38px; height:38px;
       }
 
       .player audio {
