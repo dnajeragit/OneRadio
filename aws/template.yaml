@@ -1,0 +1,90 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: OneRadio anonymous aggregated listening rankings
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        RANKINGS_TABLE: !Ref RankingsTable
+
+Resources:
+  RankingsApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowHeaders:
+          - content-type
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  RankingsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handler.lambdaHandler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:Query
+                - dynamodb:TransactWriteItems
+                - dynamodb:UpdateItem
+              Resource: !GetAtt RankingsTable.Arn
+      Events:
+        GetRankings:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RankingsApi
+            Path: /rankings
+            Method: GET
+        RecordListen:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RankingsApi
+            Path: /listen
+            Method: POST
+        RecordPlaybackFailure:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RankingsApi
+            Path: /failures
+            Method: POST
+
+  RankingsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+Outputs:
+  RankingsApiUrl:
+    Description: Base URL for the OneRadio rankings API
+    Value: !Sub 'https://${RankingsApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}'

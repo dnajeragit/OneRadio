@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oneradio-shell-v1';
+const CACHE_NAME = 'oneradio-shell-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,9 +7,13 @@ const APP_SHELL = [
   './styles/app.css',
   './src/actions.js',
   './src/app.js',
+  './src/back-navigation.js',
   './src/catalog.js',
+  './src/config.js',
   './src/favorites.js',
+  './src/listening.js',
   './src/player.js',
+  './src/rankings.js',
   './src/schedules.js',
   './src/state.js',
   './icons/oneradio.svg',

@@ -25,11 +25,14 @@
   <main>
     <a class="back" href="./index.html">← Volver a OneRadio</a>
     <h1>Política de privacidad de OneRadio</h1>
-    <p class="updated">Última actualización: 4 de diciembre de 2026</p>
+    <p class="updated">Última actualización: 21 de diciembre de 2026</p>
     <p>Esta política explica qué información se procesa al usar OneRadio en Android o en la web.</p>
 
     <h2>Información que OneRadio almacena</h2>
-    <p>No necesitas crear una cuenta. OneRadio no incluye anuncios ni herramientas de analítica. Los favoritos y las programaciones se guardan localmente en el almacenamiento de la aplicación o del navegador; no se envían a OneRadio. La programación puede incluir el nombre y la dirección de la emisora, la hora y los días elegidos. El historial de radios recientes se mantiene en memoria durante la sesión.</p>
+    <p>No necesitas crear una cuenta. Los favoritos y las programaciones se guardan localmente en el almacenamiento de la aplicación o del navegador. La programación puede incluir el nombre y la dirección de la emisora, la hora y los días elegidos. El historial de radios recientes se mantiene en memoria durante la sesión.</p>
+    <p>Para elaborar los rankings, OneRadio registra automáticamente una escucha cuando una emisora se reproduce durante al menos 30 segundos. Envía a los servicios de AWS un identificador aleatorio del evento, el identificador público de la emisora, su nombre, URL de audio e icono. Cuando puede estimarlo, también envía el código de país obtenido de la zona horaria o el idioma/región configurados en el dispositivo. No se envían coordenadas GPS, cuentas ni identificadores persistentes del dispositivo.</p>
+    <p>Los conteos se agregan por emisora, día y alcance global o país para mostrar rankings de los últimos 30 días. Los identificadores de deduplicación y los agregados se eliminan automáticamente después de un máximo aproximado de 35 días. OneRadio no guarda la dirección IP como dato de escucha; AWS y los proveedores de red pueden procesar datos técnicos, incluida la IP, para entregar las solicitudes. Si no se puede estimar el país, la escucha solo contribuye al ranking global.</p>
+    <p>Si la reproducción de una emisora falla, OneRadio envía a AWS su identificador y datos públicos (nombre, URL de audio e icono), junto con una categoría técnica del error y un identificador aleatorio del evento. Estos reportes se agregan por emisora, día y tipo de error, y se eliminan automáticamente después de un máximo aproximado de 35 días. No incluyen país del oyente ni un identificador persistente del dispositivo; AWS y los proveedores de red pueden procesar datos técnicos, incluida la IP, para entregar la solicitud.</p>
     <p>En Android, los recordatorios se programan en el dispositivo y pueden usar permisos de notificación y alarmas. OneRadio no recibe esos recordatorios ni los datos de programación.</p>
 
     <h2>Servicios de terceros y conexiones</h2>
@@ -37,7 +40,7 @@
     <p>Al reproducir una emisora, el dispositivo se conecta directamente al servidor de streaming de esa emisora. El operador de la emisora puede recibir la dirección IP y datos técnicos de la conexión. El tratamiento que hagan Radio Browser y cada emisora se rige por sus propias políticas; OneRadio no controla esos servicios.</p>
 
     <h2>Ubicación y permisos</h2>
-    <p>OneRadio no solicita acceso al GPS ni a la ubicación precisa. La selección inicial de radios locales se estima en el dispositivo a partir de la zona horaria o el idioma configurado. El acceso a Internet se usa para consultar emisoras y reproducir sus transmisiones.</p>
+    <p>OneRadio no solicita acceso al GPS ni a la ubicación precisa. La selección inicial de radios locales y el país usado para el ranking se estiman en el dispositivo a partir de la zona horaria o el idioma/región configurados. Si no se puede identificar un país, la escucha solo se incluye en el ranking global. El acceso a Internet se usa para consultar emisoras, reproducir sus transmisiones y enviar las estadísticas descritas arriba a los servicios de AWS de OneRadio.</p>
 
     <h2>Conservación y eliminación</h2>
     <p>Los favoritos y las programaciones permanecen en el almacenamiento local hasta que los elimines o borres los datos de OneRadio. En Android puedes borrar los datos de la aplicación o desinstalarla; en la web puedes borrar los datos del sitio desde el navegador. El historial reciente se elimina al cerrar o reiniciar la aplicación o la pestaña.</p>

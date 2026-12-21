@@ -1,6 +1,8 @@
 import { state, SCHEDULE_STORAGE_KEY, LEGACY_SCHEDULE_STORAGE_KEY, WEEKDAY_NAMES, WEEKDAY_NAMES_CAPITALIZED, truncateStationName } from './state.js';
 import { actions } from './actions.js';
 
+let scheduleOpener = null;
+
 function showScheduleStatus(message) {
   const status = document.getElementById('scheduleStatus');
   if (status) status.textContent = message;
@@ -71,6 +73,7 @@ function setScheduleStation(station) {
 }
 
 function openScheduleDrawer(station = state.currentStation) {
+  scheduleOpener = document.activeElement;
   setScheduleStation(station);
   renderScheduleList();
   const drawer = document.getElementById('scheduleDrawer');
@@ -89,6 +92,10 @@ function closeScheduleDrawer() {
   document.getElementById('scheduleDrawer').setAttribute('aria-hidden', 'true');
   document.getElementById('scheduleDrawer').inert = true;
   document.getElementById('scheduleBackdrop').setAttribute('aria-hidden', 'true');
+  if (scheduleOpener instanceof HTMLElement && scheduleOpener.isConnected) {
+    scheduleOpener.focus();
+  }
+  scheduleOpener = null;
 }
 
 function renderScheduleList() {

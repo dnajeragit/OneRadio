@@ -4,8 +4,10 @@ import * as catalog from './catalog.js';
 import * as player from './player.js';
 import * as schedules from './schedules.js';
 import * as favorites from './favorites.js';
+import * as rankings from './rankings.js';
+import { handleBackNavigation } from './back-navigation.js';
 
-Object.assign(actions, catalog, player, schedules, favorites);
+Object.assign(actions, catalog, player, schedules, favorites, rankings);
 
 function applyHomeCountry() {
   const queryInput = document.getElementById('query');
@@ -50,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   player.initializeNativePlayback();
+  rankings.initializeRankings();
   if ('serviceWorker' in navigator && !isNativeApp) {
     navigator.serviceWorker.register('./service-worker.js').catch(error => {
       console.error('No se pudo registrar el service worker de OneRadio.', error);
@@ -64,6 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const privacyOverlay = document.getElementById('privacyOverlay');
   const openPrivacyButton = document.querySelector('[data-action="open-privacy"]');
   const closePrivacyButton = document.getElementById('closePrivacyOverlay');
+  const scheduleDrawer = document.getElementById('scheduleDrawer');
   const openPrivacyPolicy = () => {
     privacyOverlay.hidden = false;
     closePrivacyButton.focus();
@@ -72,6 +76,36 @@ document.addEventListener('DOMContentLoaded', () => {
     privacyOverlay.hidden = true;
     openPrivacyButton.focus();
   };
+  if (isNativeApp) {
+    const appPlugin = window.Capacitor?.Plugins?.App
+      ?? window.Capacitor?.registerPlugin?.('App');
+    if (!appPlugin?.addListener || !appPlugin?.exitApp) {
+      console.error('El manejo del botón Atrás de OneRadio no está disponible.');
+    } else {
+      const reportListenerError = error => {
+        console.error('No se pudo configurar el botón Atrás de OneRadio.', error);
+      };
+      try {
+        Promise.resolve(appPlugin.addListener('backButton', ({ canGoBack }) => {
+          handleBackNavigation({
+            privacyOpen: !privacyOverlay.hidden,
+            scheduleOpen: scheduleDrawer.classList.contains('open'),
+            canGoBack,
+            closePrivacy: closePrivacyPolicy,
+            closeSchedule: actions.closeScheduleDrawer,
+            goBack: () => window.history.back(),
+            exitApp: () => {
+              appPlugin.exitApp().catch(error => {
+                console.error('No se pudo cerrar OneRadio.', error);
+              });
+            }
+          });
+        })).catch(reportListenerError);
+      } catch (error) {
+        reportListenerError(error);
+      }
+    }
+  }
   const isMobileViewport = () => window.matchMedia('(max-width: 980px)').matches;
   const getScrollPosition = () => isMobileViewport() ? window.scrollY : results.scrollTop;
   let lastScrollPosition = getScrollPosition();
@@ -206,10 +240,21 @@ document.addEventListener('DOMContentLoaded', () => {
       button.classList.add('active');
 
       const favoritesView = document.getElementById('favoritesView');
+      const rankingsView = document.getElementById('rankingsView');
+      if (button.dataset.action === 'show-rankings') {
+        searchControls.hidden = true;
+        results.hidden = true;
+        favoritesView.hidden = true;
+        rankingsView.hidden = false;
+        actions.openRankings();
+        return;
+      }
+
       if (button.dataset.action === 'show-favorites') {
         searchControls.hidden = true;
         results.hidden = true;
         favoritesView.hidden = false;
+        rankingsView.hidden = true;
         actions.renderFavoritesList();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
@@ -218,6 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
       searchControls.hidden = false;
       results.hidden = false;
       favoritesView.hidden = true;
+      rankingsView.hidden = true;
 
       const filterType = button.dataset.filterType;
       const filterValue = button.dataset.filterValue || '';

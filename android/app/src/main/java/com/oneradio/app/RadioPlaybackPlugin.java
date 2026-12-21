@@ -242,14 +242,22 @@ public final class RadioPlaybackPlugin extends Plugin {
                 String message = error.getMessage() == null
                     ? "No se pudo reproducir esta emisora."
                     : error.getMessage();
-                notifyPlaybackError(message);
+                MediaItem mediaItem = mediaController.getCurrentMediaItem();
+                notifyPlaybackError(message, mediaItem == null ? null : mediaItem.mediaId);
             }
         });
     }
 
     private void notifyPlaybackError(String message) {
+        notifyPlaybackError(message, null);
+    }
+
+    private void notifyPlaybackError(String message, String stationUrl) {
         JSObject error = new JSObject();
         error.put("message", message);
+        if (stationUrl != null) {
+            error.put("stationUrl", stationUrl);
+        }
         notifyListeners("playbackError", error);
     }
 

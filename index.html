@@ -32,6 +32,10 @@
           <span class="nav-icon" aria-hidden="true"></span>
           <span>Región</span>
         </button>
+        <button class="nav-btn" data-action="show-rankings" type="button">
+          <span class="nav-icon" aria-hidden="true"></span>
+          <span>Más escuchadas</span>
+        </button>
         <button class="nav-btn" data-filter-type="tag" data-filter-value="rock">
           <span class="nav-icon" aria-hidden="true"></span>
           <span>Género</span>
@@ -75,6 +79,20 @@
         <h2 id="favoritesHeading">Favoritos</h2>
         <div id="favoritesPageList" class="favorites-list-page"></div>
       </section>
+      <section id="rankingsView" class="rankings-view" aria-labelledby="rankingsHeading" hidden>
+        <header class="rankings-header">
+          <div>
+            <h2 id="rankingsHeading">Emisoras más escuchadas</h2>
+            <p>Ranking de los últimos 30 días; cuenta una escucha después de 30 segundos.</p>
+          </div>
+        </header>
+        <div class="ranking-tabs" role="group" aria-label="Alcance del ranking">
+          <button class="ranking-tab active" data-ranking-scope="global" type="button" aria-pressed="true">Global</button>
+          <button class="ranking-tab" data-ranking-scope="country" type="button" aria-pressed="false">En mi país</button>
+        </div>
+        <p id="rankingsStatus" class="rankings-status" role="status" aria-live="polite"></p>
+        <div id="rankingsList" class="results ranking-results"></div>
+      </section>
     </main>
 
     <aside class="right-rail" aria-hidden="true">
@@ -106,6 +124,7 @@
       <svg class="playback-icon pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="4" height="14" rx="2"/><rect x="13" y="5" width="4" height="14" rx="2"/></svg>
     </button>
   </div>
+  <p id="playbackNotice" class="playback-notice" role="status" aria-live="polite" hidden></p>
 
   <div id="scheduleBackdrop" class="schedule-backdrop" aria-hidden="true"></div>
   <aside id="scheduleDrawer" class="schedule-drawer" role="dialog" aria-modal="true" aria-labelledby="scheduleTitle" aria-hidden="true" inert>

@@ -177,11 +177,32 @@
     .favorites-view {
       display:flex; flex-direction:column; flex:1; min-height:0; overflow-y:auto; padding-bottom:110px;
     }
-    .search-controls[hidden], .results[hidden], .favorites-view[hidden] { display:none; }
+    .search-controls[hidden], .results[hidden], .favorites-view[hidden], .rankings-view[hidden] { display:none; }
     .favorites-view h2 { margin:0 0 14px; font-size:20px; }
     .favorites-list-page { display:flex; flex-direction:column; gap:8px; }
     .favorites-list-page .favorite-item { max-width:560px; padding:10px; }
     .favorites-list-page .favorite-item img { width:42px; height:42px; }
+    .rankings-view { display:flex; flex-direction:column; flex:1; min-height:0; overflow-y:auto; padding-bottom:110px; }
+    .rankings-header { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:14px; }
+    .rankings-header h2 { margin:0; font-size:20px; }
+    .rankings-header p { margin:6px 0 0; color:#94a3b8; font-size:12px; line-height:1.45; }
+    .ranking-tab {
+      padding:8px 12px; border:1px solid rgba(148,163,184,0.2); border-radius:8px;
+      background:rgba(148,163,184,0.08); color:#cbd5e1; cursor:pointer; font:inherit; font-size:12px;
+    }
+    .ranking-tabs { display:flex; gap:8px; margin-bottom:8px; }
+    .ranking-tab.active { border-color:rgba(96,165,250,0.45); background:rgba(37,99,235,0.24); color:#eff6ff; }
+    .rankings-status { min-height:20px; margin:4px 0 12px; color:#94a3b8; font-size:12px; line-height:1.5; }
+    .ranking-results { flex:none; overflow:visible; padding-bottom:20px; }
+    .ranking-card { position:relative; }
+    .ranking-card .ranking-position {
+      position:absolute; top:10px; left:10px; z-index:1; padding:4px 7px; border-radius:7px;
+      background:rgba(15,23,42,0.88); color:#bfdbfe; font-size:12px; font-weight:700;
+    }
+    .ranking-card img { object-fit:cover; }
+    .ranking-card .ranking-country, .ranking-card .ranking-plays { height:auto; margin:0 0 8px; font-size:12px; }
+    .ranking-card .ranking-country { color:#94a3b8; }
+    .ranking-card .ranking-plays { color:#bfdbfe; }
     .main {
       flex:1; padding:18px 22px 22px; display:flex; flex-direction:column; min-height:0;
       background:linear-gradient(180deg, rgba(19,19,19,0.85), rgba(18,18,18,0.92));
@@ -277,6 +298,14 @@
       border-top:1px solid rgba(255,255,255,0.08); backdrop-filter:blur(10px);
     }
     .player:not(.active) { display:none; }
+    .playback-notice {
+      position:fixed; z-index:20; left:50%; bottom:calc(76px + env(safe-area-inset-bottom));
+      width:min(520px, calc(100vw - 32px)); transform:translateX(-50%);
+      margin:0; padding:12px 14px; border:1px solid rgba(251,191,36,0.35); border-radius:10px;
+      background:rgba(30,41,59,0.98); color:#fef3c7; box-shadow:0 12px 32px rgba(0,0,0,0.35);
+      font-size:13px; line-height:1.45;
+    }
+    .playback-notice[hidden] { display:none; }
     .mini-player-copy {
       display:flex; flex-direction:column; min-width:0; flex:1; max-width:620px; margin-right:12px;
     }
@@ -517,6 +546,7 @@
         min-height:0; padding:16px;
       }
 
+      .rankings-view { overflow:visible; }
       .results {
         flex:none; overflow:visible; padding-bottom:20px;
         transition:margin-top 0.22s ease, padding-bottom 0.22s ease;

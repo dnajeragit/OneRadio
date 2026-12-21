@@ -1,8 +1,14 @@
 import { state, defaultRadioImage, truncateStationName } from './state.js';
 import { actions } from './actions.js';
+import { createListeningTracker } from './listening.js';
+import { recordPlaybackFailure } from './rankings.js';
 
 let nativePlaybackPlugin = null;
 let miniPlaybackTitle = null;
+let playbackNoticeTimer = null;
+const listeningTracker = createListeningTracker();
+const PLAYBACK_FAILURE_NOTICE =
+  'No se pudo reproducir esta emisora. Algunas radios pueden tener problemas temporales con su señal o enlace; la emisora seguirá visible.';
 
 function isNativeApp() {
   return window.Capacitor?.isNativePlatform?.() ?? false;
@@ -39,6 +45,37 @@ function updateMiniPlayer(isPlaying, title = null) {
   }
 }
 
+function showPlaybackNotice(message = PLAYBACK_FAILURE_NOTICE) {
+  const notice = document.getElementById('playbackNotice');
+  if (!notice) {
+    console.error('No se encontró el aviso de error de reproducción.');
+    return;
+  }
+
+  notice.textContent = message;
+  notice.hidden = false;
+  window.clearTimeout(playbackNoticeTimer);
+  playbackNoticeTimer = window.setTimeout(() => {
+    notice.hidden = true;
+  }, 8000);
+}
+
+function normalizedPlaybackUrl(url) {
+  try {
+    return new URL(url, window.location.href).href;
+  } catch {
+    return '';
+  }
+}
+
+function reportPlaybackFailure(station, failureType) {
+  if (navigator.onLine === false) return;
+
+  recordPlaybackFailure(station, failureType).catch(error => {
+    console.error('No se pudo registrar el fallo de reproducción.', error);
+  });
+}
+
 function initializeNativePlayback() {
   const playerContainer = document.querySelector('.player');
   miniPlaybackTitle = document.getElementById('miniPlayerTitle');
@@ -54,17 +91,54 @@ function initializeNativePlayback() {
     actions.openScheduleDrawer(state.currentStation);
   });
   updateMiniPlayer(false);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.isPlaying) {
+      listeningTracker.check();
+    }
+  });
 
   if (!isNativeApp()) {
     const player = document.getElementById('player');
     const updateWebPlayback = isPlaying => {
       state.isPlaying = isPlaying;
       updateMiniPlayer(isPlaying);
+      if (isPlaying) {
+        listeningTracker.start(state.currentStation);
+      } else {
+        listeningTracker.pause();
+      }
     };
     player.addEventListener('playing', () => updateWebPlayback(true));
     player.addEventListener('pause', () => updateWebPlayback(false));
+    player.addEventListener('error', () => {
+      const mediaError = player.error;
+      if (!mediaError || mediaError.code === 1) return;
+
+      const station = state.currentStation;
+      const failedUrl = player.currentSrc || player.src;
+      if (
+        !station ||
+        normalizedPlaybackUrl(failedUrl) !== normalizedPlaybackUrl(station.url_resolved)
+      ) {
+        return;
+      }
+
+      if (navigator.onLine === false) {
+        showPlaybackNotice('No hay conexión a Internet. Comprueba la conexión e inténtalo otra vez.');
+        return;
+      }
+
+      const failureType = {
+        2: 'network',
+        3: 'decode',
+        4: 'unsupported'
+      }[mediaError.code] || 'unknown';
+      reportPlaybackFailure(station, failureType);
+      showPlaybackNotice();
+    });
     player.addEventListener('ended', () => {
       updateWebPlayback(false);
+      listeningTracker.reset();
       playerContainer.classList.remove('active');
     });
     return;
@@ -104,6 +178,11 @@ function initializeNativePlayback() {
     state.isPlaying = isPlaying;
     updatePlaybackToggle(isPlaying);
     updateMiniPlayer(isPlaying, state.currentStation?.name);
+    if (isPlaying) {
+      listeningTracker.start(state.currentStation);
+    } else {
+      listeningTracker.pause();
+    }
   };
 
   nativePlaybackPlugin.addListener('playbackStateChanged', ({ isPlaying }) => {
@@ -126,9 +205,20 @@ function initializeNativePlayback() {
     console.error('No se pudo consultar el estado de reproducción.', error);
   });
 
-  nativePlaybackPlugin.addListener('playbackError', ({ message }) => {
+  nativePlaybackPlugin.addListener('playbackError', ({ message, stationUrl }) => {
     console.error('Error de reproducción nativa:', message);
-    actions.showScheduleStatus(`No se pudo reproducir la emisora: ${message}`);
+    const station = state.currentStation;
+    if (
+      station &&
+      stationUrl &&
+      normalizedPlaybackUrl(stationUrl) === normalizedPlaybackUrl(station.url_resolved)
+    ) {
+      reportPlaybackFailure(station, 'native');
+      showPlaybackNotice();
+      return;
+    }
+
+    showPlaybackNotice('No se pudo conectar con el reproductor. Inténtalo nuevamente.');
   });
 
   nativePlaybackPlugin.addListener('scheduledStationRequested', station => {
@@ -324,6 +414,7 @@ function play(url, name, scheduledStation = null) {
     favicon: ''
   };
 
+  listeningTracker.stop();
   state.currentStation = station;
   addToHistory(station);
   renderSelectedStationCard();
@@ -342,7 +433,7 @@ function play(url, name, scheduledStation = null) {
       language: station.language || ''
     }).catch(error => {
       console.error('No se pudo iniciar la reproducción en segundo plano.', error);
-      actions.showScheduleStatus('No se pudo iniciar la reproducción de esta emisora.');
+      showPlaybackNotice('No se pudo iniciar el reproductor. Inténtalo nuevamente.');
     });
     return;
   }
@@ -351,7 +442,11 @@ function play(url, name, scheduledStation = null) {
   player.src = safeUrl;
   player.play().catch(error => {
     console.error('No se pudo iniciar la reproducción de la radio.', error);
-    actions.showScheduleStatus('El navegador bloqueó la reproducción automática. Interactúa con OneRadio y pulsa Play.');
+    if (error?.name === 'NotAllowedError') {
+      showPlaybackNotice('El navegador bloqueó la reproducción automática. Pulsa Play para intentarlo otra vez.');
+      return;
+    }
+    showPlaybackNotice();
   });
 }
 

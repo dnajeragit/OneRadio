@@ -144,7 +144,7 @@ function renderCountryPanel() {
 function buildRegionIndexByCountry(countries) {
   const byRegion = {};
   countries.forEach(country => {
-    const name = country.name || country; 
+    const name = country.name || country;
     if (!name) return;
 
     const region = REGION_BY_COUNTRY[name] || 'Otro';
@@ -216,6 +216,42 @@ function detectUserCountry() {
     const region = new Intl.Locale(locale).region || locale.split('-')[1] || '';
     const country = COUNTRY_ALIASES[region.toUpperCase()];
     if (country) return country;
+  }
+  return null;
+}
+
+function getRankingCountryCode() {
+  const timeZoneCountryCodes = {
+    'America/Santiago': 'CL',
+    'America/Punta_Arenas': 'CL',
+    'Pacific/Easter': 'CL',
+    'America/Argentina/Buenos_Aires': 'AR',
+    'America/Argentina/Cordoba': 'AR',
+    'America/Argentina/Mendoza': 'AR',
+    'America/Montevideo': 'UY',
+    'America/Sao_Paulo': 'BR',
+    'America/Fortaleza': 'BR',
+    'America/Manaus': 'BR',
+    'America/Recife': 'BR',
+    'America/Rio_Branco': 'BR',
+    'America/Lima': 'PE',
+    'America/Bogota': 'CO',
+    'America/Guayaquil': 'EC'
+  };
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  if (timeZoneCountryCodes[timeZone]) return timeZoneCountryCodes[timeZone];
+  if (timeZone.startsWith('America/Argentina/')) return 'AR';
+
+  const locales = [...(navigator.languages || []), navigator.language || ''];
+  for (const locale of locales) {
+    try {
+      const region = new Intl.Locale(locale).region;
+      if (region && /^[A-Z]{2}$/.test(region.toUpperCase())) {
+        return region.toUpperCase();
+      }
+    } catch (error) {
+      console.warn('Se ignoró una preferencia de idioma no válida al estimar el país.', error);
+    }
   }
   return null;
 }
@@ -438,4 +474,4 @@ async function buscar() {
   }
 }
 
-export { getOptionsForState, panelLabel, renderCountryPanel, buildRegionIndexByCountry, loadCountries, detectUserCountry, buscarRegion, normalizeMediaUrl, renderStationsChunk, loadMoreStations, getStationImage, getEndpoint, ejecutarFiltroActual, buscar };
+export { getOptionsForState, panelLabel, renderCountryPanel, buildRegionIndexByCountry, loadCountries, detectUserCountry, getRankingCountryCode, buscarRegion, normalizeMediaUrl, renderStationsChunk, loadMoreStations, getStationImage, getEndpoint, ejecutarFiltroActual, buscar };
