@@ -1,193 +1,7 @@
-import { state, REGION_BY_COUNTRY, COUNTRY_ALIASES, POPULAR_GENRES, PAGE_SIZE, defaultRadioImage, truncateStationName } from './state.js';
+import { state, COUNTRY_ALIASES, PAGE_SIZE, defaultRadioImage, truncateStationName } from './state.js';
 import { actions } from './actions.js';
 
-function getOptionsForState() {
-  if (state.navigationState.region && state.COUNTRY_REGIONS[state.navigationState.country]) {
-    return state.COUNTRY_REGIONS[state.navigationState.country];
-  }
-
-  if (state.navigationState.country) {
-    return state.COUNTRY_REGIONS[state.navigationState.country] || [];
-  }
-
-  if (state.navigationState.continent) {
-    return state.COUNTRY_BY_REGION[state.navigationState.continent] || [];
-  }
-
-  if (state.activeFilter.type === 'tag') {
-    return POPULAR_GENRES;
-  }
-
-  if (state.activeFilter.type === 'language') {
-    return ['Spanish', 'English', 'French', 'German', 'Italian'];
-  }
-
-  return Object.keys(state.COUNTRY_BY_REGION);
-}
-
-function panelLabel() {
-  if (state.activeFilter.type === 'tag') return 'Género';
-  if (state.activeFilter.type === 'language') return 'Idioma';
-  if (state.activeFilter.type === 'country') return 'País';
-  return 'Región';
-}
-
-function renderCountryPanel() {
-  const panel = document.getElementById('countryPanel');
-  const showPanel = state.activeFilter.type === 'region' || state.activeFilter.type === 'country' || state.activeFilter.type === 'tag' || state.activeFilter.type === 'language' || state.navigationState.continent || state.navigationState.country || state.navigationState.region;
-
-  if (!showPanel) {
-    panel.style.display = 'none';
-    panel.innerHTML = '';
-    return;
-  }
-
-  panel.style.display = 'block';
-  panel.innerHTML = '';
-
-  const crumbs = document.createElement('div');
-  crumbs.className = 'crumbs';
-
-  const addCrumb = (label, target) => {
-    const item = document.createElement('button');
-    item.className = 'crumb active';
-    item.textContent = label;
-    item.addEventListener('click', () => {
-      if (target === 'root') {
-        state.navigationState.continent = null;
-        state.navigationState.country = null;
-        state.navigationState.region = null;
-        state.activeFilter = { type: 'region', value: '' };
-      } else if (target === 'continent') {
-        state.navigationState.country = null;
-        state.navigationState.region = null;
-        state.activeFilter = { type: 'region', value: state.navigationState.continent };
-      } else if (target === 'country') {
-        state.navigationState.region = null;
-        state.activeFilter = { type: 'country', value: state.navigationState.country };
-      }
-
-      renderCountryPanel();
-      ejecutarFiltroActual();
-    });
-    crumbs.appendChild(item);
-  };
-
-  addCrumb(panelLabel(), 'root');
-
-  if (state.navigationState.continent) {
-    addCrumb(state.navigationState.continent, 'continent');
-  }
-
-  if (state.navigationState.country) {
-    addCrumb(state.navigationState.country, 'country');
-  }
-
-  if (state.navigationState.region) {
-    addCrumb(state.navigationState.region, 'region');
-  }
-
-  panel.appendChild(crumbs);
-
-  const options = getOptionsForState();
-  const optionsBox = document.createElement('div');
-  optionsBox.className = 'country-grid';
-
-  if (!options.length) {
-    panel.innerHTML = '';
-    panel.style.display = 'none';
-    return;
-  }
-
-  options.forEach(option => {
-    const button = document.createElement('button');
-    button.className = 'region-chip';
-    button.textContent = option;
-    button.addEventListener('click', () => {
-      if (state.activeFilter.type === 'tag') {
-        state.activeFilter = { type: 'tag', value: option.toLowerCase() };
-        document.getElementById('query').value = option;
-        buscar();
-        return;
-      }
-
-      if (state.activeFilter.type === 'language') {
-        state.activeFilter = { type: 'language', value: option };
-        document.getElementById('query').value = option;
-        buscar();
-        return;
-      }
-
-      if (!state.navigationState.continent) {
-        state.navigationState.continent = option;
-        state.navigationState.country = null;
-        state.navigationState.region = null;
-        state.activeFilter = { type: 'region', value: option };
-      } else if (!state.navigationState.country) {
-        state.navigationState.country = option;
-        state.navigationState.region = null;
-        state.activeFilter = { type: 'country', value: option };
-      } else {
-        state.navigationState.region = option;
-        state.activeFilter = { type: 'region', value: option };
-      }
-
-      renderCountryPanel();
-      ejecutarFiltroActual();
-    });
-    optionsBox.appendChild(button);
-  });
-
-  panel.appendChild(optionsBox);
-}
-
-function buildRegionIndexByCountry(countries) {
-  const byRegion = {};
-  countries.forEach(country => {
-    const name = country.name || country;
-    if (!name) return;
-
-    const region = REGION_BY_COUNTRY[name] || 'Otro';
-    if (!byRegion[region]) {
-      byRegion[region] = [];
-    }
-
-    if (!byRegion[region].includes(name)) {
-      byRegion[region].push(name);
-    }
-  });
-
-  Object.keys(byRegion).forEach(region => {
-    byRegion[region].sort((a, b) => a.localeCompare(b));
-  });
-
-  Object.assign(state.COUNTRY_BY_REGION, byRegion);
-
-  Object.keys(byRegion).forEach(region => {
-    byRegion[region].forEach(country => {
-      state.COUNTRY_REGIONS[country] = ['Norte', 'Centro', 'Sur'];
-    });
-  });
-}
-
-async function loadCountries() {
-  try {
-    const res = await fetch('https://de1.api.radio-browser.info/json/countries');
-    if (!res.ok) throw new Error('Error cargando países');
-
-    const data = await res.json();
-    if (!Array.isArray(data)) return;
-
-    const uniqueCountries = [...new Set(data.map(item => item.name || item.country || item).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b));
-
-    state.allCountries = uniqueCountries;
-    buildRegionIndexByCountry(uniqueCountries);
-  } catch (error) {
-    state.allCountries = Object.keys(REGION_BY_COUNTRY).sort((a, b) => a.localeCompare(b));
-    buildRegionIndexByCountry(state.allCountries);
-  }
-}
+let latestSearchId = 0;
 
 function detectUserCountry() {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
@@ -254,35 +68,6 @@ function getRankingCountryCode() {
     }
   }
   return null;
-}
-
-async function buscarRegion(region) {
-  const regionCountries = state.COUNTRY_BY_REGION[region] || [];
-  if (!regionCountries.length) return;
-
-  try {
-    const results = await Promise.all(
-      regionCountries.map(async (country) => {
-        const response = await fetch(`https://de1.api.radio-browser.info/json/stations/bycountry/${encodeURIComponent(country)}`);
-        if (!response.ok) return [];
-        return response.json();
-      })
-    );
-
-    const merged = Array.from(
-      new Map(
-        results.flat().map(item => [`${item.name || ''}-${item.url_resolved || ''}`, item])
-      ).values()
-    );
-
-    state.allStations = merged;
-    state.visibleCount = Math.min(PAGE_SIZE, state.allStations.length);
-    renderStationsChunk();
-  } catch (error) {
-    state.allStations = [];
-    state.visibleCount = 0;
-    document.getElementById('results').innerHTML = '<div class="empty-state">No se pudieron cargar las radios de esa región.</div>';
-  }
 }
 
 function normalizeMediaUrl(value) {
@@ -405,73 +190,75 @@ function getEndpoint({ query, type, value }) {
     return `https://de1.api.radio-browser.info/json/stations/search?country=${encodeURIComponent(filterValue)}&name=${encodeURIComponent(q)}`;
   }
 
-  if (q) {
-    return `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(q)}`;
-  }
-
-  if (filterType === 'language' && filterValue) {
-    return `https://de1.api.radio-browser.info/json/stations/bylanguage/${encodeURIComponent(filterValue)}`;
-  }
-
   if (filterType === 'tag' && filterValue) {
     return `https://de1.api.radio-browser.info/json/stations/bytag/${encodeURIComponent(filterValue)}`;
+  }
+
+  if (q) {
+    return `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(q)}`;
   }
 
   return 'https://de1.api.radio-browser.info/json/stations/search?name=radio';
 }
 
-function ejecutarFiltroActual() {
-  if (state.navigationState.country) {
-    state.activeFilter = { type: 'country', value: state.navigationState.country };
-    document.getElementById('query').value = state.navigationState.country;
-    buscar();
-    return;
-  }
+function getSearchEndpoints(query) {
+  const value = query.trim();
+  if (!value) return [];
 
-  if (state.navigationState.continent) {
-    state.activeFilter = { type: 'region', value: state.navigationState.continent };
-    document.getElementById('query').value = state.navigationState.continent;
-    buscarRegion(state.navigationState.continent);
-    return;
-  }
+  const baseUrl = 'https://de1.api.radio-browser.info/json/stations/search';
+  return ['name', 'tag', 'country'].map(field =>
+    `${baseUrl}?${field}=${encodeURIComponent(value)}&limit=100`
+  );
+}
 
-  state.activeFilter = { type: 'search', value: '' };
-  document.getElementById('query').value = '';
-  buscar();
+function mergeStationResults(results) {
+  const uniqueStations = new Map();
+  results.flat().forEach(station => {
+    if (!station || typeof station !== 'object') return;
+    const key = station.stationuuid || `${station.name || ''}-${station.url_resolved || ''}`;
+    uniqueStations.set(key, station);
+  });
+  return [...uniqueStations.values()];
 }
 
 async function buscar() {
+  const searchId = ++latestSearchId;
   const q = (document.getElementById('query').value || '').trim();
-
-  if (!q && state.activeFilter.type === 'region' && state.activeFilter.value) {
-    await buscarRegion(state.activeFilter.value);
-    return;
-  }
-
-  const url = getEndpoint({
-    query: q,
-    type: state.activeFilter.type,
-    value: state.activeFilter.value
-  });
-
   const container = document.getElementById('results');
   container.innerHTML = '<div class="empty-state">Buscando radios...</div>';
 
   try {
-    const res = await fetch(url);
-    if (!res.ok) {
-      throw new Error('Error en la API');
+    let stations;
+    if (state.activeFilter.type === 'search' && q) {
+      const responses = await Promise.all(
+        getSearchEndpoints(q).map(async url => {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`Radio Browser respondió ${response.status}.`);
+          return response.json();
+        })
+      );
+      stations = mergeStationResults(responses.filter(Array.isArray));
+    } else {
+      const response = await fetch(getEndpoint({
+        query: q,
+        type: state.activeFilter.type,
+        value: state.activeFilter.value
+      }));
+      if (!response.ok) throw new Error(`Radio Browser respondió ${response.status}.`);
+      const data = await response.json();
+      stations = Array.isArray(data) ? data : [];
     }
-    const data = await res.json();
 
-    state.allStations = Array.isArray(data) ? data : [];
+    if (searchId !== latestSearchId) return;
+    state.allStations = stations;
     state.visibleCount = Math.min(PAGE_SIZE, state.allStations.length);
     renderStationsChunk();
   } catch (error) {
+    if (searchId !== latestSearchId) return;
     state.allStations = [];
     state.visibleCount = 0;
     container.innerHTML = '<div class="empty-state">No se pudo cargar la búsqueda. Revisa la conexión o el término.</div>';
   }
 }
 
-export { getOptionsForState, panelLabel, renderCountryPanel, buildRegionIndexByCountry, loadCountries, detectUserCountry, getRankingCountryCode, buscarRegion, normalizeMediaUrl, renderStationsChunk, loadMoreStations, getStationImage, getEndpoint, ejecutarFiltroActual, buscar };
+export { detectUserCountry, getRankingCountryCode, normalizeMediaUrl, renderStationsChunk, loadMoreStations, getStationImage, getEndpoint, getSearchEndpoints, mergeStationResults, buscar };

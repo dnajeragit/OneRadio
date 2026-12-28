@@ -1,4 +1,4 @@
-import { state, FAVORITES_STORAGE_KEY, LEGACY_FAVORITES_STORAGE_KEY } from './state.js';
+import { state, FAVORITES_STORAGE_KEY, LEGACY_FAVORITES_STORAGE_KEY, POPULAR_GENRES } from './state.js';
 import { actions } from './actions.js';
 import * as catalog from './catalog.js';
 import * as player from './player.js';
@@ -9,24 +9,42 @@ import { handleBackNavigation } from './back-navigation.js';
 
 Object.assign(actions, catalog, player, schedules, favorites, rankings);
 
+let selectedGenre = '';
+
+function resetGenreFilter() {
+  selectedGenre = '';
+  const dropdown = document.getElementById('genreDropdown');
+  if (!dropdown) return;
+
+  dropdown.open = false;
+  const toggle = document.getElementById('genreDropdownToggle');
+  toggle.setAttribute('aria-label', 'Filtrar emisoras por género');
+  document.getElementById('genreDropdownLabel').textContent = 'Géneros';
+  document.querySelectorAll('#genreOptions .genre-option').forEach(option => {
+    option.setAttribute('aria-pressed', String(option.dataset.genre === ''));
+  });
+}
+
 function applyHomeCountry() {
   const queryInput = document.getElementById('query');
-  const detectedCountry = actions.detectUserCountry();
+  const homeButton = document.querySelector('[data-action="show-home"]');
   document.querySelectorAll('button.nav-btn').forEach(button => button.classList.remove('active'));
+  homeButton.classList.add('active');
+  resetGenreFilter();
+  queryInput.value = '';
+  document.querySelector('.search-controls').hidden = false;
+  document.getElementById('results').hidden = false;
+  document.getElementById('favoritesView').hidden = true;
+  document.getElementById('rankingsView').hidden = true;
 
+  const detectedCountry = actions.detectUserCountry();
   if (detectedCountry) {
-    state.navigationState.continent = null;
-    state.navigationState.country = detectedCountry;
-    state.navigationState.region = null;
     state.activeFilter = { type: 'country', value: detectedCountry };
-    queryInput.value = detectedCountry;
-    document.querySelector('[data-filter-type="auto-country"]').classList.add('active');
-    actions.renderCountryPanel();
     actions.buscar();
     return;
   }
 
-  document.querySelector('[data-filter-type="auto-country"]').classList.add('active');
+  state.activeFilter = { type: 'search', value: '' };
   document.getElementById('results').innerHTML = '<div class="empty-state">No se pudo detectar tu país desde el navegador.</div>';
 }
 
@@ -61,6 +79,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const queryInput = document.getElementById('query');
   const searchBtn = document.getElementById('searchBtn');
+  const genreDropdown = document.getElementById('genreDropdown');
+  const genreDropdownToggle = document.getElementById('genreDropdownToggle');
+  const genreDropdownLabel = document.getElementById('genreDropdownLabel');
+  const genreOptions = document.getElementById('genreOptions');
+  const addGenreOption = (label, value) => {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.className = 'genre-option';
+    option.dataset.genre = value;
+    option.textContent = label;
+    option.setAttribute('aria-pressed', 'false');
+    genreOptions.appendChild(option);
+  };
+  addGenreOption('Todos los géneros', '');
+  POPULAR_GENRES.forEach(genre => {
+    addGenreOption(genre, genre.toLowerCase());
+  });
   const rightRail = document.querySelector('.right-rail');
   const results = document.getElementById('results');
   const recentPanel = document.getElementById('historyPanel');
@@ -194,8 +229,6 @@ document.addEventListener('DOMContentLoaded', () => {
   actions.renderHistoryList();
   actions.renderFavoritesList();
   actions.renderScheduleList();
-  actions.loadCountries();
-  actions.renderCountryPanel();
   applyHomeCountry();
   window.setInterval(actions.checkRadioSchedules, 15000);
   document.addEventListener('visibilitychange', () => {
@@ -213,15 +246,58 @@ document.addEventListener('DOMContentLoaded', () => {
     if (event.key === 'Escape') {
       if (!privacyOverlay.hidden) {
         closePrivacyPolicy();
+      } else if (genreDropdown.open) {
+        genreDropdown.open = false;
+        genreDropdownToggle.focus();
       } else {
         actions.closeScheduleDrawer();
       }
     }
   });
 
-  searchBtn.addEventListener('click', actions.buscar);
+  const showSearchResults = () => {
+    searchControls.hidden = false;
+    results.hidden = false;
+    document.getElementById('favoritesView').hidden = true;
+    document.getElementById('rankingsView').hidden = true;
+  };
+  const runTextSearch = () => {
+    document.querySelectorAll('button.nav-btn').forEach(button => button.classList.remove('active'));
+    resetGenreFilter();
+    state.activeFilter = { type: 'search', value: '' };
+    showSearchResults();
+    actions.buscar();
+  };
+
+  searchBtn.addEventListener('click', runTextSearch);
   queryInput.addEventListener('keydown', event => {
-    if (event.key === 'Enter') actions.buscar();
+    if (event.key === 'Enter') runTextSearch();
+  });
+  genreOptions.addEventListener('click', event => {
+    const option = event.target instanceof Element ? event.target.closest('.genre-option') : null;
+    if (!option) return;
+
+    selectedGenre = option.dataset.genre || '';
+    genreDropdownLabel.textContent = selectedGenre ? option.textContent : 'Géneros';
+    genreDropdownToggle.setAttribute(
+      'aria-label',
+      selectedGenre ? `Género seleccionado: ${option.textContent}. Cambiar género` : 'Filtrar emisoras por género'
+    );
+    genreOptions.querySelectorAll('.genre-option').forEach(genreOption => {
+      genreOption.setAttribute('aria-pressed', String(genreOption === option));
+    });
+    genreDropdown.open = false;
+    genreDropdownToggle.focus();
+    document.querySelectorAll('button.nav-btn').forEach(button => button.classList.remove('active'));
+    queryInput.value = '';
+    showSearchResults();
+    state.activeFilter = selectedGenre
+      ? { type: 'tag', value: selectedGenre }
+      : { type: 'search', value: '' };
+    actions.buscar();
+  });
+  document.addEventListener('click', event => {
+    if (!genreDropdown.contains(event.target)) genreDropdown.open = false;
   });
 
   document.querySelectorAll('button.nav-btn').forEach(button => {
@@ -233,6 +309,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (button.dataset.action === 'open-schedules') {
         actions.openScheduleDrawer();
+        return;
+      }
+
+      if (button.dataset.action === 'show-home') {
+        applyHomeCountry();
         return;
       }
 
@@ -259,74 +340,6 @@ document.addEventListener('DOMContentLoaded', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-
-      searchControls.hidden = false;
-      results.hidden = false;
-      favoritesView.hidden = true;
-      rankingsView.hidden = true;
-
-      const filterType = button.dataset.filterType;
-      const filterValue = button.dataset.filterValue || '';
-
-      if (filterType === 'auto-country') {
-        const detectedCountry = actions.detectUserCountry();
-        if (detectedCountry) {
-          state.navigationState.continent = null;
-          state.navigationState.country = detectedCountry;
-          state.navigationState.region = null;
-          state.activeFilter = { type: 'country', value: detectedCountry };
-          queryInput.value = detectedCountry;
-          actions.renderCountryPanel();
-          actions.buscar();
-        } else {
-          document.getElementById('results').innerHTML = '<div class="empty-state">No se pudo detectar tu país desde el navegador.</div>';
-        }
-        return;
-      }
-
-      if (filterType === 'region') {
-        state.navigationState.continent = null;
-        state.navigationState.country = null;
-        state.navigationState.region = null;
-        state.activeFilter = { type: 'region', value: '' };
-        queryInput.value = '';
-        actions.renderCountryPanel();
-        return;
-      }
-
-      state.activeFilter = {
-        type: filterType,
-        value: filterValue
-      };
-
-      state.navigationState.continent = null;
-      state.navigationState.country = null;
-      state.navigationState.region = null;
-
-      if (filterType === 'search') {
-        queryInput.value = '';
-        actions.renderCountryPanel();
-        actions.buscar();
-        return;
-      }
-
-      if (filterType === 'tag') {
-        queryInput.value = filterValue || 'Rock';
-        actions.renderCountryPanel();
-        actions.buscar();
-        return;
-      }
-
-      if (filterType === 'language') {
-        queryInput.value = filterValue || 'Spanish';
-        actions.renderCountryPanel();
-        actions.buscar();
-        return;
-      }
-
-      queryInput.value = filterValue || '';
-      actions.renderCountryPanel();
-      actions.buscar();
     });
   });
 

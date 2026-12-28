@@ -24,21 +24,13 @@
       <p><b>Explorar</b></p>
 
       <div class="nav">
-        <button class="nav-btn active" data-filter-type="auto-country" data-filter-value="">
-          <span class="nav-icon" aria-hidden="true"></span>
-          <span>Radios locales</span>
-        </button>
-        <button class="nav-btn" data-filter-type="region" data-filter-value="">
-          <span class="nav-icon" aria-hidden="true"></span>
-          <span>Región</span>
+        <button class="nav-btn active" data-action="show-home" type="button">
+          <svg class="nav-home-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>
+          <span>Inicio</span>
         </button>
         <button class="nav-btn" data-action="show-rankings" type="button">
           <span class="nav-icon" aria-hidden="true"></span>
           <span>Más escuchadas</span>
-        </button>
-        <button class="nav-btn" data-filter-type="tag" data-filter-value="rock">
-          <span class="nav-icon" aria-hidden="true"></span>
-          <span>Género</span>
         </button>
         <button class="nav-btn" data-action="show-favorites" type="button">
           <span class="nav-icon" aria-hidden="true"></span>
@@ -69,10 +61,16 @@
     <main class="main">
       <div class="search-controls">
         <div class="search">
-          <input id="query" placeholder="Buscar radios, género, país..." />
-          <button id="searchBtn">Buscar</button>
+          <input id="query" type="search" placeholder="Buscar radio, género o país" aria-label="Buscar radio, género o país">
+          <details id="genreDropdown" class="genre-dropdown">
+            <summary id="genreDropdownToggle" class="genre-select" aria-label="Filtrar emisoras por género">
+              <span id="genreDropdownLabel">Géneros</span>
+              <svg class="genre-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+            </summary>
+            <div id="genreOptions" class="genre-options" role="group" aria-label="Géneros musicales"></div>
+          </details>
+          <button id="searchBtn" type="button">Buscar</button>
         </div>
-        <div id="countryPanel" class="country-panel"></div>
       </div>
       <div id="results" class="results"></div>
       <section id="favoritesView" class="favorites-view" aria-labelledby="favoritesHeading" hidden>

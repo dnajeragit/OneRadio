@@ -1,33 +1,5 @@
 export const defaultRadioImage = new URL('../icons/oneradio-placeholder.svg', import.meta.url).href;
 
-export const REGION_BY_COUNTRY = {
-      'Argentina': 'Sudamérica',
-      'Brasil': 'Sudamérica',
-      'Chile': 'Sudamérica',
-      'Colombia': 'Sudamérica',
-      'Ecuador': 'Sudamérica',
-      'Perú': 'Sudamérica',
-      'Uruguay': 'Sudamérica',
-      'United States': 'Norteamérica',
-      'Canada': 'Norteamérica',
-      'Mexico': 'Norteamérica',
-      'Spain': 'Europa',
-      'Germany': 'Europa',
-      'France': 'Europa',
-      'Italy': 'Europa',
-      'Portugal': 'Europa',
-      'United Kingdom': 'Europa',
-      'Japan': 'Asia',
-      'India': 'Asia',
-      'South Korea': 'Asia',
-      'China': 'Asia',
-      'Indonesia': 'Asia',
-      'South Africa': 'África',
-      'Nigeria': 'África',
-      'Morocco': 'África',
-      'Kenya': 'África'
-    };
-
 export const COUNTRY_ALIASES = {
       'CL': 'Chile', 'AR': 'Argentina', 'BR': 'Brasil', 'PE': 'Perú', 'CO': 'Colombia',
       'UY': 'Uruguay', 'EC': 'Ecuador', 'US': 'United States', 'CA': 'Canada', 'MX': 'Mexico',
@@ -51,19 +23,15 @@ export function truncateStationName(name) {
 }
 
 export const state = {
-  COUNTRY_BY_REGION: {},
-  COUNTRY_REGIONS: {},
   activeFilter: { type: 'search', value: '' },
   allStations: [],
   visibleCount: 0,
   loadingMore: false,
-  allCountries: [],
   currentStation: null,
   isPlaying: false,
   radioHistory: [],
   favorites: [],
   radioSchedules: [],
   scheduleStation: null,
-  selectedScheduleDay: new Date().getDay(),
-  navigationState: { continent: null, country: null, region: null }
+  selectedScheduleDay: new Date().getDay()
 };
